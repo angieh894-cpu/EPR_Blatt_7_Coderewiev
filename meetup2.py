@@ -1,10 +1,8 @@
  """Module for planning and evaluating a meet-up location."""
 
-__author__ ="32048032, Haderlein"
-__credits__ = "gernerated with AI (ChatGBT)"
+__author__ ="8990893, Wiesiollek, 32048032, Haderlein"
+__credits__ = "gernerated with AI (ChatGBT), generated with the support of: <Gemini>"
 
-___author___ = "8990893, Wiesiollek"
-___credits___ = "generated with the support of: <Gemini>"
 
 import math
 from unittest.mock import mock_open, patch
