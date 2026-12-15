@@ -1,21 +1,21 @@
-# TODO Testfälle und Docstrings machen 
-"Docstring"
+ """Module for planning and evaluating a meet-up location."""
 
-__author__ ="32048032, Haderlein"
-__credits__ = "gernerated with AI (ChatGBT)"
+__author__ ="8990893, Wiesiollek, 32048032, Haderlein"
+__credits__ = "gernerated with AI (ChatGBT), generated with the support of: <Gemini>"
 
 
 import math
 from unittest.mock import mock_open, patch
 
-#Vereinfachte Approximation des Mains
+#Simplified approximation of the Main 
 MAIN_M = 0.09285
 MAIN_B = 49.298286
 
 # a)
 def load_data(path):
-    """
-    Hier auch noch docstring ...
+    """Load students and candidate location from a semicolon-seperated csv. file."""
+
+    """Hier auch noch docstring ...
     Liest die csv Datei und legt dann ein Dictionary und eine Liste an.
     Und noch Testfälle ...
     """
@@ -24,14 +24,14 @@ def load_data(path):
         students = {}
         candidates = []
         for line in file:
-            # print(repr(line)) repr macht Zeilenumbrüche sichtbar
-            line = line.strip()# entfernt leerzeichen, Tabs und Zeilenumbrüche
+            # print(repr(line)) repr makes line breaks visible
+            line = line.strip() # removes whitespace, tabs and line breaks
             if not line:
                 continue
             # print(line)
             if line == "[STUDENTS]":
                 section = "students"
-                continue # Wir wollen ja nur die Zeilen mit den Werten 
+                continue # We only want the lines containing the values 
             if line == "[CANDIDATES]":
                 section = "candidates"
                 continue
@@ -54,19 +54,21 @@ def load_data(path):
                 candidates.append((name, lat, lon, start, end))
     return students, candidates
 
-# Hilfsfunktion für Zusatzaufgabe
+# Helper funktion for the bonus task
 def cross_main(lat1, lon1, lat2, lon2):
+    """Check whether two coordinates lie on opposite sides of the Main river."""
+
     """ Die Funktion prüft, ob zwei Punkte auf unterschiedlichen
     Seiten des Mains liegen.
     Dabei nehmen wir an, dass der Main einfach eine Gerade ist.
     """
     s1 = lat1 - (MAIN_M * lon1 + MAIN_B)
     s2 = lat2 - (MAIN_M * lon2 + MAIN_B)
-    return s1 * s2 < 0 # Wichtig, hier auf dem Main kein Zeitzuschlag
+    return s1 * s2 < 0 # Important: no extra time right on the Main line
     
 # b) mit Zusatzaufgabe
 def distance(lat1, lon1, lat2, lon2, mode="air"):
-    """ Hier Docstrings"""
+    """ Calculate distance in kilometers on travel time in minutes between two points."""
     crossing = cross_main(lat1, lon1, lat2, lon2)
     extra_time = 7 if crossing else 0
     r = 6371 # km Erdradius
@@ -84,20 +86,20 @@ def distance(lat1, lon1, lat2, lon2, mode="air"):
     d = r * c
 
     if mode == "air":
-        return d # wichtig grade Luftlinie in km 
+        return d # important: straight-line distance in km 
     elif mode == "walk":
-        return ((d * 1.2)/6) * 60 + extra_time # Das ist jetzt eine Zeit
+        return ((d * 1.2)/6) * 60 + extra_time # travel time in minutes
     elif mode == "bike":
         return ((d * 1.2)/20) * 60 + extra_time
     elif mode == "car":
         return ((d * 1.4)/50) * 60 + extra_time
     else:
-        raise ValueError("Ungültiges Fäortbewegungsmittel")
+        raise ValueError("Invalid mode of transport")
 
 
 # c)
 def filter_by_time(candidates, students):
-    """Hier noch Docstrings"""
+    """Filter candidates whose opening hours overlap with all students' time window."""
     start_times = []
     end_times = []
     for student in students.values():
@@ -105,7 +107,7 @@ def filter_by_time(candidates, students):
         end_times.append(student["time"][1])
     late_start = max(start_times)
     early_end = min(end_times)
-    if late_start >= early_end: # >= weil in realität sinnvoll
+    if late_start >= early_end: # >= because sensible in practice
         return []
 
     valid_candidates = []
@@ -119,6 +121,7 @@ def filter_by_time(candidates, students):
 
 # d) TODO
 def find_min_sum(candidates, students, mode="air"):
+    """Find the candidate location that minimizes the total distance or time."""
     our_candidate = None 
     min_distance = float("inf")
     for candidate in candidates:
@@ -136,13 +139,15 @@ def find_min_sum(candidates, students, mode="air"):
 
 # e)
 def find_best(candidates, students, mode="air"):
+    """Find the candidate minimizing the maximum distance or travel time."""
     if not candidates:
         return None
-# interne Hilfsfunktion
+# internal helper function
     return _find_best_recursive(candidates, students, mode)
 
 
 def _find_best_recursive(candidates, students, mode):
+    """Recursevely find the best candidate using divide and conquer."""
     if len(candidates) == 1:
         return candidates[0]
     if len(candidates) == 2:
@@ -155,6 +160,7 @@ def _find_best_recursive(candidates, students, mode):
 
     
 def _max_distance(candidate, students, mode):
+    """Return the maximum distance or travel time from a candidate to any student."""
     max_distance = 0
     for student in students.value():
         d = distance(candidate[1], candidate[2], 
