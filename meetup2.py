@@ -1,6 +1,6 @@
- """Module for planning and evaluating a meet-up location."""
+"""Module for planning and evaluating a meet-up location."""
 
-__author__ ="8990893, Wiesiollek, 32048032, Haderlein"
+__author__ = "8990893, Wiesiollek, 32048032, Haderlein"
 __credits__ = "gernerated with AI (ChatGBT), generated with the support of: <Gemini>"
 
 
@@ -138,15 +138,15 @@ def find_min_sum(candidates, students, mode="air"):
 
 
 # e)
-def find_best(candidates, students, mode="air"):
+def find_optimal(candidates, students, mode="air"):
     """Find the candidate minimizing the maximum distance or travel time."""
     if not candidates:
         return None
 # internal helper function
-    return _find_best_recursive(candidates, students, mode)
+    return _find_optimal_recursive(candidates, students, mode)
 
 
-def _find_best_recursive(candidates, students, mode):
+def _find_optimal_recursive(candidates, students, mode):
     """Recursevely find the best candidate using divide and conquer."""
     if len(candidates) == 1:
         return candidates[0]
@@ -162,7 +162,7 @@ def _find_best_recursive(candidates, students, mode):
 def _max_distance(candidate, students, mode):
     """Return the maximum distance or travel time from a candidate to any student."""
     max_distance = 0
-    for student in students.value():
+    for student in students.values():
         d = distance(candidate[1], candidate[2], 
             student["lat"], student["lon"], mode)
         max_distance = max(max_distance, d)
