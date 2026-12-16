@@ -1,7 +1,7 @@
 """Module for planning and evaluating a meet-up location."""
 
-__author__ = "8990893, Wiesiollek, 32048032, Haderlein"
-__credits__ = "gernerated with AI (ChatGBT), generated with the support of: <Gemini>"
+__author__ = "8990893, Wiesiollek, 907669, Haderlein"
+__credits__ = "generated with the support of Gemini and ChatGBT"
 
 
 import contextlib
@@ -17,11 +17,11 @@ EARTH_RADIUS_KM = 6371
 # Assumptions for our bonus task
 SPEED_KMH = {"walk": 6, "bike": 20, "car": 50}
 DETOUR_FACTOR = {"walk": 1.2, "bike": 1.2, "car": 1.4}
-BRIDGE_TIME_MIN = 7 # flat extra time for crossing Main
+BRIDGE_TIME_MIN = 7  # flat extra time for crossing Main
 
 # Highly simplified approximation of Main: positions of bridges (lat, lon)
-# from west to east and between two bridges the river is treated as a 
-# straight line 
+# from west to east and between two bridges the river is treated as a
+# straight line
 MAIN_BRIDGES = [
     (50.0937, 8.5762),  # Schwanheimer Brücke
     (50.0961, 8.6537),  # Main-Neckar-Brücke
@@ -40,11 +40,12 @@ KML_STYLES = {
     "minimax": ("ff00ff00", ICON_URL + "green-circle.png")
 }
 
+
 # a)
 def load_data(path):
     """Load students and candidate locations from our CSV file.
 
-    The values are seperated by semicolons and the file has the 
+    The values are seperated by semicolons and the file has the
     sections [STUDENTS] and [CANDIDATES].
     Returns a tuple (studens, candidates)
     """
@@ -53,18 +54,18 @@ def load_data(path):
         section = None
         students = {}
         candidates = []
-        for line in file: 
-            line = line.strip() # to remove whitespace, tabs and line breaks
+        for line in file:
+            line = line.strip()  # to remove whitespace, tabs and line breaks
             if not line:
                 continue
             if line == "[STUDENTS]":
                 section = "students"
-                continue # we only want the lines with values
+                continue  # we only want the lines with values
             if line == "[CANDIDATES]":
                 section = "candidates"
                 continue
 
-            # We have to strip the values... otherwise it breaks 
+            # We have to strip the values... otherwise it breaks
             data = [value.strip() for value in line.split(";")]
 
             name = data[0]
@@ -83,6 +84,7 @@ def load_data(path):
                 candidates.append((name, lat, lon, start, end))
     return students, candidates
 
+
 # Helper funktion for bonus task
 def _main_latitude(lon):
     """Return the approximate latitude of the Main at given longitude."""
@@ -94,23 +96,24 @@ def _main_latitude(lon):
         if lon <= east_lon:
             share = (lon - west_lon) / (east_lon - west_lon)
             return west_lat + share * (east_lat - west_lat)
-        # lin. interpolation between thwo neighboring bridges
+        #  lin. interpolation between thwo neighboring bridges
         west_lat, west_lon = east_lat, east_lon
-    return west_lat # east of last bridge
+    return west_lat  # east of last bridge
+
 
 def cross_main(lat1, lon1, lat2, lon2):
     """Chech two coordinates lie on opposite sides of Main."""
-    # positive: right side, negative: left side
+    #  positive: right side, negative: left side
     s1 = lat1 - _main_latitude(lon1)
     s2 = lat2 - _main_latitude(lon2)
-    return s1 * s2 < 0 # no extra time on the Main
+    return s1 * s2 < 0  # no extra time on the Main
 
 
 # b)
 def distance(lat1, lon1, lat2, lon2, mode="air"):
     """Calculate the distance or travel time beween two points.
-    
-    With ode "air" the result is the straight distance in km. 
+
+    With ode "air" the result is the straight distance in km.
     With "walk", "bike" or "car" it ist the travel in minute,
     including a detour factor and extra time for crossing the river.
     """
@@ -123,7 +126,7 @@ def distance(lat1, lon1, lat2, lon2, mode="air"):
     lon2 = math.radians(lon2)
 
     del_phi = lat2 - lat1
-    del_lambda = lon2 -lon1
+    del_lambda = lon2 - lon1
 
     # Harversine formula
 
@@ -133,10 +136,10 @@ def distance(lat1, lon1, lat2, lon2, mode="air"):
     d = EARTH_RADIUS_KM * c
 
     if mode == "air":
-        return d # straight line in km!!!
+        return d  # straight line in km!!!
     elif mode in SPEED_KMH:
         hours = d * DETOUR_FACTOR[mode] / SPEED_KMH[mode]
-        return hours * 60 + extra_time # travel time in min
+        return hours * 60 + extra_time  # travel time in min
     else:
         raise ValueError("Invalide mode of transport")
 
@@ -144,14 +147,14 @@ def distance(lat1, lon1, lat2, lon2, mode="air"):
 # c)
 def filter_by_time(candidates, students):
     """Filters candidates that are open while all students have time
-    
+
     Assumptions:
-    - If a place opens at a moment, we wanna leave, or closes at the 
-    moment a person arrives, we can´t meet there. The task sheet 
+    - If a place opens at a moment, we wanna leave, or closes at the
+    moment a person arrives, we can´t meet there. The task sheet
     included these cases but in reality it doesent make sense, so we
     excluded them on purpose.
-    - Opening hours do not go past midnight. Only then the times in 
-    HH:MM can be compared as strings ... 
+    - Opening hours do not go past midnight. Only then the times in
+    HH:MM can be compared as strings ...
     """
 
     if not students:
@@ -180,7 +183,7 @@ def filter_by_time(candidates, students):
 # d)
 def find_min_sum(candidates, students, mode="air"):
     """Find the candidate that minimizes total distance or time
-    
+
     Returns None if there aren´t any candates. If two are eaqually
     fitting, the first one is returned.
     """
@@ -202,7 +205,7 @@ def find_min_sum(candidates, students, mode="air"):
 # e)
 def find_optimal(candidates, students, mode="air"):
     """Find the candidate minimizing max distance or travel time.
-    
+
     Returns None if there aren´t candidates. If two candidates are
     both fine, the first one is returned.
     """
@@ -210,6 +213,7 @@ def find_optimal(candidates, students, mode="air"):
         return None
     # now we can be sure there is a candidate
     return _find_optimal_recrusive(candidates, students, mode)
+
 
 def _find_optimal_recrusive(candidates, students, mode):
     """Recursively find the best candidate using divide and conquer."""
@@ -250,6 +254,7 @@ def _find_optimal_recrusive(candidates, students, mode):
     else:
         return best_right
 
+
 # Helper funcion
 def _max_distance(candidate, students, mode):
     """Returns the maximum distance from a candidate to any student."""
@@ -259,6 +264,7 @@ def _max_distance(candidate, students, mode):
                      student["lat"], student["lon"], mode)
         max_distance = max(max_distance, d)
     return max_distance
+
 
 # f)
 def _kml_marker(name, lat, lon, style):
@@ -292,7 +298,6 @@ def export_kml(filename, students, min_sum_candidate, minimax_candidate):
     <LineStyle><color>ff00ff00</color><width>2</width></LineStyle>
     </Style>"""
 
-
     for style, (color, icon) in KML_STYLES.items():
         content += f"""
     <Style id="{style}">
@@ -314,8 +319,8 @@ def export_kml(filename, students, min_sum_candidate, minimax_candidate):
         <name>{escape(name)}: {km:.2f}km</name>
         <styleUrl>#line</styleUrl>
         <LineString>
-            <tessellate>1</tessellate>
-            <coordinates>{center_lon},{center_lat},0 {lon},{lat},0</coordinates>
+        <tessellate>1</tessellate>
+        <coordinates>{center_lon},{center_lat},0 {lon},{lat},0</coordinates>
         </LineString>
     </Placemark>"""
 
@@ -324,7 +329,7 @@ def export_kml(filename, students, min_sum_candidate, minimax_candidate):
                                "min_sum")
         content += _kml_marker(f"Minimax: {minimax_candidate[0]}",
                                center_lat, center_lon, "minimax")
-        content +="""
+        content += """
     </Document>
 </kml>
 """
@@ -335,8 +340,8 @@ def export_kml(filename, students, min_sum_candidate, minimax_candidate):
 # g)
 def run_planner(filepath, mode="air"):
     """Runs the whole planner and prints two best candidates.
-    
-    With mode "air" we min the disctance in km and with the 
+
+    With mode "air" we min the disctance in km and with the
     other three modes we minimize the travel time in minutes.
     The map is savd next to our CSV file.
     """
@@ -378,10 +383,10 @@ def run_planner(filepath, mode="air"):
     print(f"Map saved as {kml_path}")
 
 
-# Tests... Ich will keine Doctests machen 
+# Tests... Ich will keine Doctests machen
 # Teststudenten sind KI generiert
 
-TEST_STUDENTS ={
+TEST_STUDENTS = {
     "Anna": {"lat": 50.15, "lon": 8.60, "time": ("10:00", "18:00")},
     "Ben": {"lat": 50.15, "lon": 8.60, "time": ("10:00", "18:00")},
     "Cornelius": {"lat": 50.15, "lon": 8.60, "time": ("10:00", "18:00")},
@@ -390,6 +395,7 @@ TEST_STUDENTS ={
 NEAR = ("Near the group", 50.15, 8.60, "08:00", "22:00")
 MIDDLE = ("In the middle", 50.15, 8.65, "08:00", "22:00")
 FAR = ("Far away", 50.15, 8.90, "08:00", "22:00")
+
 
 def test_load_data():
     """Test load_data. mock_open replaces the real file."""
@@ -408,7 +414,7 @@ def test_load_data():
         assert load_data("test.csv") == ({}, [cafe])
     # empty file
     with patch("builtins.open", mock_open(read_data="")):
-        assert load_data("test.csv") ==({}, [])
+        assert load_data("test.csv") == ({}, [])
 
 
 def test_main_latitude():
@@ -450,7 +456,7 @@ def test_distance():
     # walking without Main
     km = distance(50.15, 8.60, 50.15, 8.70)
     walk = distance(50.15, 8.60, 50.15, 8.70, "walk")
-    assert math.isclose(walk, km *1.2 / 6 * 60)
+    assert math.isclose(walk, km * 1.2 / 6 * 60)
     # drivin with Main
     km = distance(50.1103, 8.621, 50.1063, 8.6806)
     car = distance(50.1103, 8.621, 50.1063, 8.6806, "car")
@@ -479,14 +485,13 @@ def test_filter_by_time():
     assert filter_by_time([bar], students) == []
     # closes when Ben arrives
     assert filter_by_time([bakery], students) == []
-    # two places 
+    # two places
     assert filter_by_time([bar, cafe], students) == [cafe]
     # Ben arrives but Anna has to go
     students["Ben"]["time"] = ("16:00", "18:00")
     assert filter_by_time([cafe], students) == []
     # no students
     assert filter_by_time([cafe], {}) == []
-    
 
 
 def test_find_min_sum():
@@ -497,7 +502,7 @@ def test_find_min_sum():
     assert find_min_sum([FAR, MIDDLE, NEAR], TEST_STUDENTS) == NEAR
     # two good candidates and first one will be accepted
     assert find_min_sum([NEAR, twin], TEST_STUDENTS) == NEAR
-    # no candidate 
+    # no candidate
     assert find_min_sum([], TEST_STUDENTS) is None
 
 
@@ -505,7 +510,7 @@ def test_find_optimal():
     """Testing find_optimal."""
     # middle is fair by didstance
     assert find_optimal([FAR, MIDDLE, NEAR], TEST_STUDENTS) == MIDDLE
-    # same travle time 
+    # same travle time
     assert find_optimal([FAR, MIDDLE, NEAR], TEST_STUDENTS, "bike") == MIDDLE
     # no candidates
     assert find_optimal([], TEST_STUDENTS) is None
@@ -524,7 +529,7 @@ def test_find_optimal_recursive():
     places = [FAR, NEAR, FAR, MIDDLE, NEAR]
     best = _find_optimal_recrusive(places, TEST_STUDENTS, "air")
     assert best == MIDDLE
-    # empty 
+    # empty
     assert _find_optimal_recrusive([], TEST_STUDENTS, "air") is None
 
 
@@ -547,7 +552,7 @@ def test_kml_marker():
     assert "<coordinates>8.66,50.12,0</coordinates>" in marker
     # use style
     assert "<styleUrl>#min_sum</styleUrl>" in marker
-    # special char 
+    # special char
     marker = _kml_marker("Drinks & Bites", 50.12, 8.66, "min_sum")
     assert "<name>Drinks &amp; Bites</name>" in marker
 
@@ -559,7 +564,7 @@ def test_export_kml():
         export_kml("test.kml", TEST_STUDENTS, NEAR, MIDDLE)
     kml = fake_file().write.call_args[0][0]
 
-    # one blue per student 
+    # one blue per student
     assert kml.count("<styleUrl>#student</styleUrl>") == 4
     # loc d) red
     red = _kml_marker("Min sum: Near the group", 50.15, 8.60, "min_sum")
@@ -583,9 +588,7 @@ def test_run_planer():
                    "Near;50.15;8.60;08:00;22:00\n"
                    "Middle;50.15;8.65;08:00;22:00\n"
                    )
-    closed_places = ("[CANDIDATES]\n"
-                   "Bar;50.15;8.65;19:00;23:00\n"
-                    )
+    closed_places = ("[CANDIDATES]\nBar;50.15;8.65;19:00;23:00\n")
 
     with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, "test.csv")
@@ -619,7 +622,7 @@ def test_run_planer():
         assert f"{total:.2f} min" in output.getvalue()
         assert " km" not in output.getvalue()
 
-        # CSV is not existend 
+        # CSV is not existend
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             run_planner(os.path.join(folder, "missing.csv"))
@@ -630,7 +633,7 @@ def run_tests():
     """run all tests"""
     test_load_data()
     test_main_latitude()
-    test_cross_main() 
+    test_cross_main()
     test_distance()
     test_filter_by_time()
     test_find_min_sum()
@@ -650,8 +653,3 @@ if __name__ == "__main__":
     # wir finden immer meetup.csv
     folder = os.path.dirname(os.path.abspath(__file__))
     run_planner(os.path.join(folder, "meetup.csv"))
-
-
-
-
-
